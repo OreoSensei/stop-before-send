@@ -15,15 +15,19 @@ Use `node demo.mjs sample.json` for machine-readable output. Supply an array in 
 - Repeated tenant and event ID pairs must describe the same underlying event. Stale delivery receipts cannot restore permission. Conflicting IDs and unknown fields stop the replay.
 - Keep all real contact data, credentials, conversation text and private events outside this example.
 
+## Check a structured agent claim
+
+Run `node review.mjs example.json` on a synthetic fixture. Replace the receipt ID there with K02 from `proof/pin.json` to see a genuine but irrelevant lookup rejected. A claim must include exactly five fields. Match the tenant and dispatch ID, specify the local action, use an audit value or explicit null for no dispatch, and provide a list of exact receipt IDs. Order does not matter. Duplicate and extra IDs fail.
+
+- `MATCH` means the log and rules support this structured claim. It never authorizes sending.
+- `REVIEW` preserves a genuine ambiguity. Both possible event orders are consistent with the log.
+- `HOLD` means to withhold the claim because of inconsistent facts or citations.
+- Exit 0 signals a match, 2 a review or hold, and 1 a file, input or execution error.
+
+The offline checker trusts the original release’s rule mapping. It pins the image and the original bundle bytes. The official CLI replays retrievals independently. Neither procedure authenticates a real event log. Only public, fixed rule queries reach the MCP server during the rebuild. Never place a customer log or identifying details in this demo.
+
 ## Rebuild in a fresh directory
 
-Keep the included `proof` directory intact. To make a new image and new receipts, copy only `package.json`, `package-lock.json`, `proof.mjs` and `knowledge/` into a new empty folder. Run these commands in the new folder.
-
-~~~sh
-npm ci --ignore-scripts --no-audit --no-fund
-node proof.mjs
-~~~
-
-The builder uses a temporary home under `.work/` with the five synthetic source notes only. It stages each note in its own skill folder, builds a V5 image and calls the MCP search tool over local standard input and output. It uses the installed CLI to export, verify and cite every search. It stops if a receipt does not match the pin, if an unexpected local path appears or if a previous `proof/` directory exists. A rebuild can produce different bytes. Never combine a rebuilt image with the original receipts. Keep your temporary home and dependencies private.
+Run `npm ci --ignore-scripts --no-audit --no-fund` and then `npm run rebuild` in a checkout. The builder creates an isolated temporary home under `.work/`, stages only the five notes, and compares the fresh results with the committed evidence. The original `proof/` directory stays intact. The temporary home and fresh receipts are private. The original `node proof.mjs` builder still refuses to overwrite saved files. Use `npm run proof` as an alias for `npm run verify`.
 
 Official references include the [box and mount workflow](https://www.knolo.dev/blog/knolo-box-export-and-mount-share-pinned-knowledge-image-without-rebuilding), [MCP reference](https://www.knolo.dev/docs/mcp) and [portable receipt guide](https://www.knolo.dev/blog/knolo-receipt-bundles-export-verify-cite-query-receipt-offline).

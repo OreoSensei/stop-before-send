@@ -1,0 +1,34 @@
+{
+  "events": [
+    {
+      "tenant": "sample",
+      "contact": "rider",
+      "campaign": "A",
+      "id": "stop",
+      "at": 5,
+      "lo": 5,
+      "hi": 5,
+      "type": "optout"
+    },
+    {
+      "tenant": "sample",
+      "contact": "rider",
+      "campaign": "B",
+      "id": "reminder",
+      "at": 6,
+      "lo": 6,
+      "hi": 6,
+      "type": "dispatch",
+      "step": "reminder"
+    }
+  ],
+  "claim": {
+    "tenant": "sample",
+    "id": "reminder",
+    "action": "SUPPRESS",
+    "audit": null,
+    "receipts": [
+      "qr_80b3930d43f94b43b95d81f4"
+    ]
+  }
+}

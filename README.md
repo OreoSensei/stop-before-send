@@ -6,9 +6,36 @@ A customer replies at tick 3. A reminder goes out at tick 4. The webhook arrives
 
 This is an original, synthetic Lane 3 source pack for [Knolo challenge #294](https://github.com/HiveForensics-AI/knolo-core/issues/294). An AI agent built and tested the notes, simulator, receipt workflow and documentation. This pack is licensed under [Apache-2.0](LICENSE). It contains only synthetic data.
 
-## Try the local replay
+## A one-minute review
 
-Open **explorer.html** directly. Nothing is uploaded. The offline explorer contains the same engine and five notes as the command-line version. Select the rule beside a decision to read its source.
+Open **explorer.html** locally. A customer opts out at tick 5. Campaign B has a job due at tick 6.
+
+1. Switch between **Early** and **Late**. If the stop arrives at 5, the worker suppresses the job. At 11 it would have sent the reminder. The original opt-out time is identical.
+2. Select **Tie**. Reverse the ingest order for two events at tick 6. A timestamp alone cannot determine what the worker knew.
+3. Choose **K02** as the scope receipt. The receipt is genuine, but its rule covers replies to one campaign. The reviewer holds the explanation. Restore **K03** to see the matching opt-out rule.
+4. In the second case, the stop time spans ticks 5–8. Both tick 6 and tick 7 fit. The audit must preserve that uncertainty.
+
+For Node 20 or newer, the following steps work offline with no installation.
+
+~~~sh
+npm test
+npm run review
+node review.mjs example.json
+~~~
+
+For independent verification with the published Knolo packages, run these commands once you have network access to npm.
+
+~~~sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run verify
+npm run rebuild
+~~~
+
+The verifier checks all five receipts and citations with CLI 6.2.11 and expects a changed copy of the image to fail. The rebuild uses a fresh working directory, runs Box and five live MCP queries, and compares the image, normalized retrieval results and object IDs. It preserves the original receipts. Fresh IDs and timestamps vary.
+
+## Try the interval replay
+
+Open **explorer.html** directly. Nothing is uploaded. The offline explorer contains the same engine, five notes and saved receipt references as the command-line version. Select the rule beside a decision to read its source.
 
 1. Keep the first campaign B dispatch at tick 6. The opt-out could have happened anywhere from tick 5 to 8. Moving the latest stop to 6 makes the finding definite.
 2. Move the earliest stop to 7. The latest bound follows it. Both bounds now fall after dispatch. The finding changes even though the local decision is unchanged.
@@ -18,11 +45,11 @@ For Node 20 or newer, no packages are needed for the replay or its tests.
 
 ```sh
 node demo.mjs
-node --test test.mjs explorer-test.mjs
+node --test test.mjs explorer-test.mjs decision-test.mjs
 node explorer.mjs --check
 ```
 
-Run `node explorer.mjs` after editing the policy, engine, fixtures, UI or template. The check compares the generated page with its sources. The UI tests exercise the interaction logic through a minimal in-memory document. They do not grade browser rendering.
+Run `node explorer.mjs` after editing the engine, fixtures, UI or template. Changing any policy note requires a new image and new receipt references. The check compares the generated page with its sources. The UI tests exercise the interaction logic through a minimal in-memory document. They do not grade browser rendering.
 
 ## Read the results
 

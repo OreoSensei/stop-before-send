@@ -8,13 +8,39 @@
 <style>
 :root {color-scheme:light;--ink:#162e34;--muted:#465f60;--line:#d6dfdc;--paper:#f4f5ef;--sea:#005f54;--amber:#7a4c00}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.46 system-ui,sans-serif}main{max-width:1010px;margin:auto;padding:38px 24px 50px}header,footer,.between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:14px}.eyebrow,small,footer,th,.pill{font:600 12px/1.35 ui-monospace,monospace;letter-spacing:.06em}.eyebrow{color:var(--sea)}small,footer,th{color:var(--muted)}h1{font:500 clamp(36px,6vw,66px)/1.04 Georgia,serif;letter-spacing:-.045em;margin:28px 0 14px}p{margin:8px 0;max-width:73ch}.lede{font-size:18px;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);padding:23px 24px;border-radius:14px;margin:24px 0 16px}button,select{font:inherit;color:var(--sea);background:#fff;border:1px solid #96b9af;border-radius:6px;padding:7px 12px;cursor:pointer}button:hover,button:focus-visible,select:focus-visible{background:#e6f6ef}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #309c87;outline-offset:3px}label{font-weight:600}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px 0 12px}.grid label{font-size:14px;display:flex;justify-content:space-between;gap:8px}.grid output{font:600 16px/1.3 monospace;color:var(--sea)}input{width:100%;accent-color:var(--sea);margin:10px 0}.timeline{height:98px;position:relative;margin:14px 15px 0;border-bottom:1px solid #adc3bd;background:repeating-linear-gradient(90deg,#d9e2dc 0 1px,transparent 1px 8.33333%)}.band,.point{position:absolute;border-radius:5px;font-size:13px;font-weight:650}.band{height:20px;top:54px;background:#d9ab51;min-width:4px}.point{height:31px;width:3px;top:14px;background:var(--ink)}.point:after{position:absolute;content:attr(data-label);top:-15px;transform:translateX(-50%);white-space:nowrap}.band:after{position:absolute;content:attr(data-label);bottom:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--amber)}.marks{display:flex;justify-content:space-between;margin:4px 11px 14px}.marks small{font-size:11px}.insight{color:#f7ffff;background:var(--ink);border-radius:10px;padding:18px 21px}.insight h2{font-size:22px;line-height:1.2;margin:0 0 8px}.insight p{margin:0;color:#d2e6e2}h2{font:600 20px/1.2 system-ui,sans-serif;margin:8px 0 14px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 8px}tbody tr.chosen{background:#e8f4ef}td button{padding:4px 8px;font:600 13px monospace}.pill{border-radius:5px;padding:5px 8px;display:inline-block;color:var(--sea);background:#e0f0e9}.pill.warn{color:#7a4110;background:#fce7c6}.code{font-family:ui-monospace,monospace}#note{white-space:pre-line;max-width:82ch;color:var(--muted)}.reference{border-left:3px solid var(--sea);padding:0 20px;margin:23px 0 28px}footer{border-top:1px solid var(--line);padding-top:15px;font-weight:400;font-size:12px} @media(max-width:640px){.grid{grid-template-columns:1fr;gap:7px}main{padding:22px 12px}.panel{padding:16px 12px}.point:after,.band:after{font-size:11px}.lede{font-size:16px}}
+
+.compare{display:grid;grid-template-columns:1.08fr 1fr;gap:22px;align-items:stretch}
+.settings label{font-size:14px;display:block;margin:0 0 6px}.settings select{width:100%;font-size:14px}
+#arrivalValue{float:right;font-family:monospace;color:var(--sea)}.settings input{margin:4px 0 15px}
+.settings select:disabled{opacity:.62;color:var(--muted)}.settings .between{margin-bottom:16px;justify-content:flex-start}
+.settings button{font-size:14px;flex:1;padding:7px 4px}.settings .choose{margin-top:12px}
+.insight h2#worker{font:500 36px/1.13 Georgia,serif;margin:9px 0 14px}.insight small{color:#add6cd}
+.trace{border-top:1px solid #71918e;margin-top:19px;padding-top:15px}.trace p{font-size:14px;margin-top:9px}
+#gate{font-size:13px}.proof{margin:14px 0 0;display:grid;gap:6px;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace}
+#refHash{color:var(--muted)}#witness{margin-top:10px;color:#ffdc98}#note{font-size:15px}
+@media(max-width:720px){.compare{grid-template-columns:1fr}.between select{max-width:100%}.settings .between{gap:5px}.point:after,.band:after{font-size:10px}}
 </style>
 </head>
 <body>
 <main>
 <header><span class="eyebrow">STOP BEFORE SEND  /  01</span><small>OFFLINE • SYNTHETIC CASE</small></header>
-<h1>Did the reply come too late?</h1>
-<p class="lede">A reminder left before a stop reached the worker. Move the event bounds to see when the evidence supports a definite finding.</p>
+<h1>Could the worker have stopped it?</h1>
+<p class="lede">A customer opts out at tick 5. A reminder is due at tick 6. Change when the worker learns about the opt-out, then challenge its explanation with a different receipt.</p>
+<section class="panel compare">
+<div class="settings">
+<div class="between"><button id="early">Early · 5</button><button id="same">Tie · 6</button><button id="late">Late · 11</button></div>
+<label for="arrival">Opt-out arrives <output id="arrivalValue" for="arrival">11</output></label>
+<input id="arrival" type="range" min="5" max="11" value="11">
+<label for="tie">At tick 6, which came first?</label>
+<select id="tie"><option value="stop">Stop first</option><option value="job">Job first</option></select>
+<label for="basis" class="choose">Which receipt explains the scope?</label>
+<select id="basis"><option value="K03">K03 · Opt-out across campaigns</option><option value="K02">K02 · Reply to campaign A</option></select>
+</div>
+<div class="insight" role="status"><small>WORKER DECISION AT TICK 6</small><h2 id="worker">Calculating…</h2><p id="detail"></p><div class="trace"><span id="gate" class="pill">Review</span><p id="gateReason"></p></div></div>
+</section>
+<small>This exercise compares saved receipt IDs. Use the official CLI to replay the retrievals. No messages are sent.</small>
+<h2 style="margin-top:32px">What if the stop time is uncertain?</h2>
+<p>In this separate case, the worker learns about a stop at tick 11. Adjust what the log tells us about when the stop happened.</p>
 <section class="panel">
 <div class="between"><label for="kind">Stop event</label><select id="kind"><option value="optout">Opt-out across campaigns</option><option value="reply">Reply to campaign A only</option></select><button id="reset">Reset case</button></div>
 <div class="grid">
@@ -24,7 +50,7 @@
 </div>
 <div class="timeline" aria-hidden="true"><div class="point" id="point"></div><div class="band" id="band"></div></div>
 <div class="marks" id="marks" aria-hidden="true"></div>
-<div class="insight" role="status"><h2 id="decision">Calculating…</h2><p id="why"></p></div>
+<div class="insight" role="status"><h2 id="decision">Calculating…</h2><p id="why"></p><p id="witness"></p></div>
 <p><small>The stop reaches the worker at tick 11. All times share a clock. The earliest and latest ticks are inclusive.</small></p>
 </section>
 <section class="panel">
@@ -32,7 +58,8 @@
 <p>Open a rule to inspect the source note behind a decision. Only the first B dispatch moves. At tick 10 it runs before the second B dispatch.</p>
 <div class="table"><table><thead><tr><th>Tick</th><th>Job</th><th>Worker decision</th><th>Later review</th><th>Rule</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
-<section class="reference"><h2 id="rule">Rule</h2><p id="note"></p></section>
+<section class="reference"><h2 id="rule">Rule</h2><p id="note"></p>
+<div class="proof" aria-live="polite"><small>SAVED QUERY AND RECEIPT</small><span id="refQuery"></span><span id="refId"></span><small>CITATION · BUNDLE DIGEST</small><span id="refHash"></span></div></section>
 <footer><span>Local simulation only. No customer data or network calls.</span><span>Source notes • Receipt verification is separate.</span></footer>
 </main>
 <script>
@@ -127,12 +154,62 @@ const incident = [
   event('dispatch','retry',15,{contact:'pilot',step:'c1'})
 ]
 
+// Only compare synthetic event logs. A receipt describes a retrieval, never a customer.
+
+
+
+function paired(arrival, before = true) {
+  const opt=event('optout','stop',arrival,{lo:5,hi:5})
+  const job=event('dispatch','reminder',6,{campaign:'B'})
+  return (before ? [opt,job] : [job,opt]).sort((a,b)=>a.at-b.at)
+}
+
+// Give each side of an ambiguous ordering a concrete possible tick.
+function witnesses(lo,hi,t) {
+  if (![lo,hi,t].every(n=>Number.isSafeInteger(n)&&n>=0) || lo>hi)
+    throw Error('Invalid inclusive bounds')
+  return {byDispatch:lo<=t?Math.min(hi,t):null,afterDispatch:hi>t?Math.max(lo,t+1):null}
+}
+
+function rulesFor(row) {
+  const rules=[row.reason.rule,row.timingRule,row.evidence?.rule].filter(Boolean)
+  // A negative finding needs the timing and scope definitions too.
+  if(row.audit==='NO_STOP_IN_LOG') rules.push('K01','K02','K03')
+  return [...new Set(rules)]
+}
+
+// Validate one worker claim against a complete ordered log and a trusted rule index.
+// Closed vocabulary prevents a free-text answer from borrowing an unrelated citation.
+function reviewClaim(events, claim, index) {
+  const hold=reason=>({status:'HOLD',reason})
+  if(!claim || typeof claim!=='object' || !Array.isArray(claim.receipts) ||
+    typeof claim.tenant!=='string' || typeof claim.id!=='string' ||
+    !Object.hasOwn(claim,'audit') ||
+    Object.keys(claim).some(k=>!['tenant','id','action','audit','receipts'].includes(k)))
+    return hold('Malformed claim')
+  const row=replay(events).decisions.find(d=>d.tenant===claim.tenant && d.id===claim.id)
+  if(!row)return hold('No matching dispatch')
+  if(row.action!==claim.action)return hold('Worker action disagrees with the log')
+  if((row.audit??null)!==claim.audit)return hold('Timing claim exceeds or contradicts the evidence')
+  const rules=rulesFor(row)
+  const ids=rules.map(rule=>index[rule]?.receiptId)
+  if(ids.some(id=>!id) || new Set(ids).size!==ids.length || claim.receipts.length!==ids.length ||
+     ids.some(id=>!claim.receipts.includes(id)))return hold('Wrong, missing or extra rule receipt')
+  const sources=rules.map(rule=>({rule,receiptId:index[rule].receiptId,bundleSha256:index[rule].bundleSha256}))
+  return {status:row.audit==='UNCERTAIN'?'REVIEW':'MATCH',decision:row,sources}
+}
+
+const receipts={"K01":{"phrase":"delayed evidence","receiptId":"qr_ed367988fd1645988e8ea1b5","bundleSha256":"sha256-0b3ddc41a7df279c9a4ad32010782cf57f3c64e58fd72325e832c302cf3bf634","objectId":"sha256-830bedfed0bf4817bb3c021118dfe5dee9ccaad2f9e2043bdf2a039f0f882d0c"},"K02":{"phrase":"reply suppression","receiptId":"qr_b30bc027c577431aba48230f","bundleSha256":"sha256-27ca78a4230ba4f6c29cd9695666a103ead0c2db0c972324512a0339050c7e0d","objectId":"sha256-afc86a37e764f6f6a167cc20dd735e8995205757b614061a2bee737bc90f03a9"},"K03":{"phrase":"opt-out scope","receiptId":"qr_80b3930d43f94b43b95d81f4","bundleSha256":"sha256-73c4658cdd6f2c469a72430039835650ad0df45d27a43021406521d71159c8f3","objectId":"sha256-d7b77919d1dc18ed87132470e7e312e08700df2748e87ce07640961785ca40d6"},"K04":{"phrase":"receipt and duplicate","receiptId":"qr_2167b5d136d94ef3a05f53ee","bundleSha256":"sha256-baff9f4788725d2604d464c286c003eeea22a5f5b941071bc8236e57b0e3d677","objectId":"sha256-e7d7566745ede515f1cf097101de5a31bd67149f807cd5b96f2666c12c54cb08"},"K05":{"phrase":"dispatch fence","receiptId":"qr_51c8324f90cf482cb3a9ca12","bundleSha256":"sha256-aa151006637cbdf87f4b1b8b589b790a00fbebda81d45c2094fe8128768da623","objectId":"sha256-ee83e384db8bffbddc542b26de17454f839af1502fd3d1f95c5bf7c3daec703a"}}
 const notes={"K01":"# K01 | Arrival order and delayed evidence\n\nA customer can reply before a reminder leaves and the notification can arrive after it. Reconstruct two timelines. One uses the immutable local sequence assigned on durable ingest. The other places each fact in its inclusive occurrence interval on the same clock as the send, allowing for clock uncertainty. Keep both views. A late report changes the retrospective finding without rewriting the action the worker took.\n\nFor a send at tick t, a stop was definitely effective by dispatch if the upper bound is at most t. An interval that starts at or before t and ends later can support either ordering. A suppression wins an exact tie in the retrospective audit. The worker still processes simultaneous arrivals in durable log order. If the effective ordering is ambiguous, review the original timing evidence. Do not label a possible violation as confirmed.\n\nThis exercise examines the final local dispatch decision. An accepted provider request cannot be unsent by the replay.\n","K02":"# K02 | Reply suppression and handoff\n\nIn this synthetic policy a reply stops every pending reminder for that contact and campaign sequence. The first distinct reply opens one handoff for that sequence, even if the CRM mirror has not caught up. A second distinct reply still belongs to the same conversation. A duplicate does not create a second handoff.\n\nAnother campaign for the same contact is outside the scope of this rule. A later opt-out still suppresses all campaigns. Handoff means a review task. It grants no permission to send a message.\n","K03":"# K03 | Opt-out scope\n\nAn explicit opt-out suppresses all reminder campaigns for this contact within the tenant, including campaigns other than the one in which the opt-out arrived. It never applies to a different tenant or a different contact. When both a reply and an opt-out are on record, give the opt-out priority in the decision trace.\n\nThese fixtures cover a single consent epoch. No event type restores permission. New campaigns require their own authorization outside this model.\n","K04":"# K04 | Receipt and duplicate handling\n\nDelivery and read receipts are transport facts. Neither is a reply, neither opens a handoff and neither releases a suppression. A delayed CRM acknowledgement is informational too.\n\nDeduplicate incoming evidence by tenant and event ID. Accept identical retry payloads once. Reject conflicting payloads under the same ID instead of silently picking a winner. Protect outgoing reminders with an independent key made of tenant, contact, campaign and step. A repeated dispatch request for a completed step cannot authorize a second dispatch.\n","K05":"# K05 | Dispatch fence\n\nRecheck the local suppression state immediately before committing each reminder, even if an earlier scheduler reserved the job. Use one serialized decision boundary for the local stop record and the unique outbound key. An earlier queue reservation never overrides a later local reply or opt-out.\n\nThe replay assumes a trusted, ordered ingest log, a previously permitted campaign, and a single consent epoch. It models the local decision only. A production worker still needs a durable outbox and reconciliation for ambiguous provider results. A crash after provider acceptance can otherwise cause duplicates. No example sends, stores or requests a real message.\n"}
 const $=id=>document.getElementById(id)
 const statusLabels={UNCERTAIN:'Order uncertain',LATE_STOP:'Stop was already effective',NO_STOP_IN_LOG:'No applicable stop in this log'}
 const decisionLabels={WOULD_SEND:'Would send',SUPPRESS:'Suppress',DUPLICATE:'Already sent'}
 function explain(id){
   const [title,...lines]=notes[id].trim().split('\n')
+  const ref=receipts[id]
+  $('refQuery').textContent='“'+ref.phrase+'”'
+  $('refId').textContent=ref.receiptId
+  $('refHash').textContent=ref.bundleSha256
   $('rule').textContent=title.replace('# ','')
   $('note').textContent=lines.join('\n').trim()
 }
@@ -158,6 +235,12 @@ function draw(changed){
     hi<=tick?'The entire stop interval ends at or before dispatch. The worker learned of it only at tick 11.':
     lo>tick?'Even the earliest possible stop is after dispatch. No earlier stop applies to campaign B.':
     'The stop could have happened on either side of dispatch. Review the clock evidence before assigning responsibility.'
+  const w=witnesses(lo,hi,tick)
+  $('witness').textContent=$('kind').value==='reply' ?
+    'Scope decides this case. A stop limited to A cannot block B.' :
+    w.byDispatch!==null && w.afterDispatch!==null ?
+    'Two histories fit the same evidence. At tick '+w.byDispatch+' the stop is effective by dispatch. At tick '+w.afterDispatch+' it comes too late.' :
+    'Only one ordering fits the evidence. A stop at tick '+(w.byDispatch??w.afterDispatch)+' is one example.'
   $('rows').replaceChildren()
   for(const d of result.decisions){
     const tr=document.createElement('tr')
@@ -168,7 +251,7 @@ function draw(changed){
       tr.append(td)
     }
     const td=document.createElement('td')
-    for(const id of [d.reason.rule,d.timingRule,d.evidence?.rule].filter(Boolean)) {
+    for(const id of rulesFor(d)) {
       const b=document.createElement('button')
       b.textContent=id
       b.onclick=()=>explain(id)
@@ -178,6 +261,37 @@ function draw(changed){
     $('rows').append(tr)
   }
 }
+function compareArrivals(){
+  const at=+$('arrival').value
+  const events=paired(at,$('tie').value==='stop')
+  const row=replay(events).decisions[0]
+  $('arrivalValue').textContent=String(at)
+  $('tie').disabled=at!==6
+  const suppressed=row.action==='SUPPRESS'
+  $('worker').textContent=decisionLabels[row.action]
+  $('detail').textContent=at===6?
+    (suppressed?'The stop was recorded first on the same tick.':'The job was first on the same tick. The stop only appears in the audit.'):
+    (suppressed?'The worker already knows about the opt-out.':'The worker learns of the opt-out '+(at-6)+' ticks after dispatch. The stop was effective at tick 5.')
+  const ids=rulesFor(row)
+  const claim={tenant:row.tenant,id:row.id,action:row.action,audit:row.audit??null,
+    receipts:ids.map(rule=>receipts[rule==='K03'?$('basis').value:rule].receiptId)}
+  const response=reviewClaim(events,claim,receipts)
+  $('gate').textContent=response.status
+  $('gate').className='pill'+(response.status==='HOLD'?' warn':'')
+  $('gateReason').textContent=response.status==='HOLD'?
+    'K02 is a genuine receipt for a campaign reply. It cannot explain an opt-out across campaigns. Select K03 to recover.':
+    'The action, timing and saved rule receipts agree. '+ids.join(' · ')
+}
+for(const field of ['arrival','tie','basis'])$(field).oninput=compareArrivals
+function preset(value,first){
+  $('arrival').value=value
+  $('tie').value=first
+  compareArrivals()
+}
+$('early').onclick=()=>preset('5','stop')
+$('late').onclick=()=>preset('11','stop')
+$('same').onclick=()=>preset('6','stop')
+compareArrivals()
 for(let i=0;i<=12;i++){
   const el=document.createElement('small')
   el.textContent=String(i)
@@ -185,6 +299,7 @@ for(let i=0;i<=12;i++){
 }
 for(const field of ['lo','hi','tick','kind'])$(field).oninput=()=>draw(field)
 $('reset').onclick=()=>{
+  $('basis').value='K03';preset('11','stop')
   $('lo').value='5';$('hi').value='8';$('tick').value='6';$('kind').value='optout'
   draw()
   explain('K01')

@@ -25,9 +25,27 @@ test('slider extremes, scope switch, evidence button and reset round-trip for 1,
   assert.equal(Object.keys(store).length,ids.length)
   const document={getElementById:id=>store[id],createElement:()=>new Element()}
   Object.assign(store.lo,{value:'5'});store.hi.value='8';store.kind.value='optout';store.tick.value='6'
+  store.arrival.value='11';store.tie.value='stop';store.basis.value='K03'
   runInNewContext(code,{document},{timeout:3000})
   assert.equal(store.decision.textContent,'Order uncertain')
   assert.equal(store.marks.children.length,13)
+  assert.match(store.witness.textContent,/tick 6 .*tick 7/)
+  assert.equal(store.worker.textContent,'Would send')
+  assert.equal(store.gate.textContent,'MATCH')
+  store.early.onclick()
+  assert.equal(store.worker.textContent,'Suppress')
+  store.same.onclick()
+  assert.equal(store.tie.disabled,false)
+  store.tie.value='job';store.tie.oninput()
+  assert.equal(store.worker.textContent,'Would send')
+  store.basis.value='K02';store.basis.oninput()
+  assert.equal(store.gate.textContent,'HOLD')
+  store.late.onclick()
+  assert.equal(store.gate.textContent,'HOLD')
+  store.reset.onclick()
+  assert.equal(store.gate.textContent,'MATCH')
+  assert.match(store.refId.textContent,/^qr_/)
+  assert.match(store.refHash.textContent,/^sha256-/)
   let count=0
   for(let i=1;i<=11;i++)for(let j=i;j<=11;j++)for(let k=2;k<=10;k++)for(const kind of ['optout','reply']){
     store.lo.value=String(i);store.hi.value=String(j);store.tick.value=String(k);store.kind.value=kind
@@ -45,6 +63,7 @@ test('slider extremes, scope switch, evidence button and reset round-trip for 1,
   store.reset.onclick()
   store.rows.children[1].children[4].children[4].onclick()
   assert.ok(store.rule.textContent.startsWith('K03'))
+  assert.equal(store.refId.textContent,'qr_80b3930d43f94b43b95d81f4')
   store.reset.onclick()
   assert.equal(store.decision.textContent,'Order uncertain')
   assert.ok(store.rule.textContent.startsWith('K01'))

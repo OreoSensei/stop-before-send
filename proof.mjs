@@ -13,7 +13,8 @@ const json=p=>JSON.parse(readFileSync(p,'utf8'))
 const manifest=json(join(root,'package.json'))
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const hash=p=>sha(readFileSync(p))
-const out=join(root,'proof')
+const saved=join(root,'proof')
+const fresh=process.argv.includes('--fresh')
 const queries=[
   ['K01','delayed evidence'],
   ['K02','reply suppression'],
@@ -97,7 +98,7 @@ async function withMcp(executable,config,options,run) {
 }
 
 async function build() {
-  if(existsSync(out))throw Error('Keep any previous evidence intact. Rebuild in a new clean copy.')
+  if(!fresh && existsSync(saved))throw Error('Keep any previous evidence intact. Rebuild in a new clean copy.')
   const cli=binary('cli','knolo'), box=binary('box','knolo-box'), mcp=binary('mcp','knolo-mcp')
   const tmp=join(root,'.work')
   mkdirSync(tmp,{recursive:true})
@@ -170,8 +171,22 @@ async function build() {
     if(text.includes(root)||text.includes(home)||/([A-Za-z]:[\\/]Users[\\/]|\/(Users|home)\/)/i.test(text))
       throw Error('Local path detected in '+name+'. Keep the output private.')
   }
-  renameSync(pending,out)
-  console.log('Verified five rule queries. See proof/pin.json.')
+  if(!fresh){
+    renameSync(pending,saved)
+    console.log('Verified five rule queries. See proof/pin.json.')
+    return
+  }
+  const pin=json(join(saved,'pin.json'))
+  assert.equal(digest,pin.sha256,'Rebuilt bytes differ from the published image')
+  assert.equal(hash(join(saved,'skills.v5')),pin.sha256)
+  for(const {file,id} of results){
+    const original=json(join(saved,file)).receipt
+    const rebuilt=json(join(pending,file)).receipt
+    for(const key of ['query','stateRoot','returned','queryResult'])
+      assert.deepEqual(rebuilt[key],original[key],id+' changed '+key)
+    console.log(id,'matched the saved query, plan, object and result.')
+  }
+  console.log('Rebuilt byte-identical image and verified all five fresh MCP lookups.')
 }
 
 build().catch(e=>{console.error(e.message);process.exitCode=1})

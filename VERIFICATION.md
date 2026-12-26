@@ -15,12 +15,16 @@ The pack uses Node 20 or later. The recorded run used Node 22.23.5, npm 11.21.3,
 ## Run without downloading packages
 
 ~~~sh
-node --test test.mjs explorer-test.mjs
+node --test test.mjs explorer-test.mjs decision-test.mjs
 node explorer.mjs --check
 node check-pack.mjs
 ~~~
 
-The 12 tests include 330 interval cases, all 24 orderings of a delivery event fixture and 1,188 interactive combinations in an in-memory document. The file check compares source hashes, receipt identities, distinct authorized hits, policy, image, state root and the receipt hash in each citation. It is a consistency check. For independent replay use the official CLI below.
+The 17 tests include 33,750 comparisons of two independent stops with enumerated possible event times, all 20 wrong rule substitutions, 330 interval cases, all 24 orderings of a delivery event fixture and 1,188 interactive combinations in an in-memory document. The file check compares source hashes, receipt identities, distinct authorized hits, policy, image, state root and the receipt hash in each citation. It is a consistency check. For independent replay use the official CLI below.
+
+## Replay all five
+
+After the install below, use `npm run verify` to run the offline checks, compare official verification and citation output for each rule, and test a one-byte change to a temporary image copy. The separately implemented `npm run rebuild` makes fresh calls over stdio MCP and compares the results. The original files remain unchanged.
 
 ## Replay the first receipt
 

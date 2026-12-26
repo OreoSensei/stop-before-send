@@ -3,11 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "node --test test.mjs explorer-test.mjs && node explorer.mjs --check",
+    "test": "node --test test.mjs explorer-test.mjs decision-test.mjs && node explorer.mjs --check && node check-pack.mjs",
     "demo": "node demo.mjs",
-    "proof": "node proof.mjs"
+    "proof": "npm run verify",
+    "review": "node review.mjs",
+    "verify": "npm test && node verify.mjs && node review.mjs",
+    "rebuild": "node proof.mjs --fresh"
   },
   "devDependencies": {
     "@knolo/box": "0.1.2",
