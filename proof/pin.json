@@ -1,0 +1,63 @@
+{
+  "sha256": "272fc71aed726f7feff9e2299bfe68b5740a5c14a7847f8ef54e2033bb3a85a7",
+  "stateRoot": "sha256-2acc202ecab907e30f4dfbabdfb7f207592dce78475b0a4c2dbc47d4c9887d37",
+  "results": [
+    {
+      "id": "K01",
+      "phrase": "delayed evidence",
+      "file": "K01.receipt.json",
+      "stateRoot": "sha256-2acc202ecab907e30f4dfbabdfb7f207592dce78475b0a4c2dbc47d4c9887d37",
+      "receiptId": "qr_ed367988fd1645988e8ea1b5"
+    },
+    {
+      "id": "K02",
+      "phrase": "reply suppression",
+      "file": "K02.receipt.json",
+      "stateRoot": "sha256-2acc202ecab907e30f4dfbabdfb7f207592dce78475b0a4c2dbc47d4c9887d37",
+      "receiptId": "qr_b30bc027c577431aba48230f"
+    },
+    {
+      "id": "K03",
+      "phrase": "opt-out scope",
+      "file": "K03.receipt.json",
+      "stateRoot": "sha256-2acc202ecab907e30f4dfbabdfb7f207592dce78475b0a4c2dbc47d4c9887d37",
+      "receiptId": "qr_80b3930d43f94b43b95d81f4"
+    },
+    {
+      "id": "K04",
+      "phrase": "receipt and duplicate",
+      "file": "K04.receipt.json",
+      "stateRoot": "sha256-2acc202ecab907e30f4dfbabdfb7f207592dce78475b0a4c2dbc47d4c9887d37",
+      "receiptId": "qr_2167b5d136d94ef3a05f53ee"
+    },
+    {
+      "id": "K05",
+      "phrase": "dispatch fence",
+      "file": "K05.receipt.json",
+      "stateRoot": "sha256-2acc202ecab907e30f4dfbabdfb7f207592dce78475b0a4c2dbc47d4c9887d37",
+      "receiptId": "qr_51c8324f90cf482cb3a9ca12"
+    }
+  ],
+  "sources": [
+    {
+      "name": "01-event-clock.md",
+      "sha256": "bc8f0058fb30a4b6186fb47e2499d010779359f0e4cdba855f3e7cd344affdaa"
+    },
+    {
+      "name": "02-reply.md",
+      "sha256": "ab205ca6f130d5e369973d4141d6cdee1d9bc40530c66c46817012c94fa58505"
+    },
+    {
+      "name": "03-stop.md",
+      "sha256": "25d9f93671e13a9ced5b7b69c999a1d59f7576606a1b9fb97d3c36dd75a8686d"
+    },
+    {
+      "name": "04-receipts.md",
+      "sha256": "1ff2b82196df6be4fe871f8dc3d030b471dc50def99538b2e0b715c26e252859"
+    },
+    {
+      "name": "05-commit.md",
+      "sha256": "dc598aab1b5115c10dc437e4424a0bd91e86cad965c28bf612bb932c8bd04a68"
+    }
+  ]
+}
