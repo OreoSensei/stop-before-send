@@ -1,0 +1,61 @@
+// Offline consistency checks. The official CLI independently replays the retrievals.
+import assert from 'node:assert/strict'
+import {readFileSync,readdirSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {fileURLToPath} from 'node:url'
+import {dirname,join} from 'node:path'
+const root=dirname(fileURLToPath(import.meta.url))
+const hash=b=>createHash('sha256').update(b).digest('hex')
+const read=file=>readFileSync(join(root,file))
+const data=file=>JSON.parse(read('proof/'+file))
+const pin=data('pin.json')
+const names=readdirSync(join(root,'knowledge')).sort()
+assert.equal(pin.sha256,hash(read('proof/skills.v5')),'Unexpected image')
+assert.match(pin.stateRoot,/^sha256-[a-f0-9]{64}$/)
+assert.equal(names.length,5)
+assert.equal(pin.results.length,5)
+assert.deepEqual(pin.sources.map(s=>s.name),names)
+const seen=new Set(),hits=new Set()
+for(const [i,item] of pin.results.entries()){
+  const id='K0'+(i+1)
+  const note=read('knowledge/'+names[i])
+  assert.equal(hash(note),pin.sources[i].sha256,'Source changed for '+id)
+  assert.ok(note.toString().startsWith('# '+id+' |'))
+  assert.equal(item.id,id)
+  assert.equal(item.stateRoot,pin.stateRoot)
+  assert.equal(item.file,id+'.receipt.json')
+  assert.match(item.receiptId,/^qr_[a-f0-9]{24}$/)
+  const bundle=data(item.file),ver=data(id+'.verify.json'),cite=data(id+'.cite.json')
+  const r=bundle.receipt
+  assert.equal(bundle.version,'knolo-receipt-bundle-v1')
+  assert.equal(bundle.version,ver.version)
+  assert.equal(bundle.redacted.caller,true)
+  assert.deepEqual(bundle.policy,data('policy.json'))
+  assert.deepEqual(cite.pack,bundle.pack)
+  assert.equal(cite.bundleSha256,'sha256-'+hash(read('proof/'+item.file)))
+  for(const obj of [r,bundle.pack,ver]){
+    assert.equal(obj.byteSha256,pin.sha256)
+    assert.equal(obj.stateRoot,pin.stateRoot)
+  }
+  assert.equal(ver.ok,true)
+  assert.equal(ver.integrity,'record-and-replay')
+  assert.equal(ver.redactedCaller,true)
+  assert.equal(ver.decision,'allow')
+  assert.equal(r.authorization.decision,'allow')
+  assert.equal(r.authorization.stateRoot,pin.stateRoot)
+  assert.equal(ver.receiptId,item.receiptId)
+  assert.equal(r.receiptId,item.receiptId)
+  assert.equal(r.query,JSON.stringify(item.phrase))
+  assert.ok(note.toString().toLowerCase().includes(item.phrase))
+  assert.equal(r.hitCount,1)
+  assert.equal(r.returned.length,1)
+  assert.equal(r.authorization.allowedHits.length,1)
+  assert.equal(r.returned[0].objectId,r.authorization.allowedHits[0].objectId)
+  assert.equal(r.queryResult.hits[0].objectId,r.returned[0].objectId)
+  seen.add(r.receiptId)
+  hits.add(r.returned[0].objectId)
+  console.log(id,item.phrase,'|',ver.receiptId)
+}
+assert.equal(seen.size,5)
+assert.equal(hits.size,5)
+console.log('Matched five notes, unique retrievals and citations to the pinned image.')

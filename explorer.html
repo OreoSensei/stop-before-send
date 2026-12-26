@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Stop before send • Local replay</title>
+<style>
+:root {color-scheme:light;--ink:#162e34;--muted:#465f60;--line:#d6dfdc;--paper:#f4f5ef;--sea:#005f54;--amber:#7a4c00}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.46 system-ui,sans-serif}main{max-width:1010px;margin:auto;padding:38px 24px 50px}header,footer,.between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:14px}.eyebrow,small,footer,th,.pill{font:600 12px/1.35 ui-monospace,monospace;letter-spacing:.06em}.eyebrow{color:var(--sea)}small,footer,th{color:var(--muted)}h1{font:500 clamp(36px,6vw,66px)/1.04 Georgia,serif;letter-spacing:-.045em;margin:28px 0 14px}p{margin:8px 0;max-width:73ch}.lede{font-size:18px;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);padding:23px 24px;border-radius:14px;margin:24px 0 16px}button,select{font:inherit;color:var(--sea);background:#fff;border:1px solid #96b9af;border-radius:6px;padding:7px 12px;cursor:pointer}button:hover,button:focus-visible,select:focus-visible{background:#e6f6ef}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #309c87;outline-offset:3px}label{font-weight:600}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px 0 12px}.grid label{font-size:14px;display:flex;justify-content:space-between;gap:8px}.grid output{font:600 16px/1.3 monospace;color:var(--sea)}input{width:100%;accent-color:var(--sea);margin:10px 0}.timeline{height:98px;position:relative;margin:14px 15px 0;border-bottom:1px solid #adc3bd;background:repeating-linear-gradient(90deg,#d9e2dc 0 1px,transparent 1px 8.33333%)}.band,.point{position:absolute;border-radius:5px;font-size:13px;font-weight:650}.band{height:20px;top:54px;background:#d9ab51;min-width:4px}.point{height:31px;width:3px;top:14px;background:var(--ink)}.point:after{position:absolute;content:attr(data-label);top:-15px;transform:translateX(-50%);white-space:nowrap}.band:after{position:absolute;content:attr(data-label);bottom:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--amber)}.marks{display:flex;justify-content:space-between;margin:4px 11px 14px}.marks small{font-size:11px}.insight{color:#f7ffff;background:var(--ink);border-radius:10px;padding:18px 21px}.insight h2{font-size:22px;line-height:1.2;margin:0 0 8px}.insight p{margin:0;color:#d2e6e2}h2{font:600 20px/1.2 system-ui,sans-serif;margin:8px 0 14px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 8px}tbody tr.chosen{background:#e8f4ef}td button{padding:4px 8px;font:600 13px monospace}.pill{border-radius:5px;padding:5px 8px;display:inline-block;color:var(--sea);background:#e0f0e9}.pill.warn{color:#7a4110;background:#fce7c6}.code{font-family:ui-monospace,monospace}#note{white-space:pre-line;max-width:82ch;color:var(--muted)}.reference{border-left:3px solid var(--sea);padding:0 20px;margin:23px 0 28px}footer{border-top:1px solid var(--line);padding-top:15px;font-weight:400;font-size:12px} @media(max-width:640px){.grid{grid-template-columns:1fr;gap:7px}main{padding:22px 12px}.panel{padding:16px 12px}.point:after,.band:after{font-size:11px}.lede{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="eyebrow">STOP BEFORE SEND  /  01</span><small>OFFLINE • SYNTHETIC CASE</small></header>
+<h1>Did the reply come too late?</h1>
+<p class="lede">A reminder left before a stop reached the worker. Move the event bounds to see when the evidence supports a definite finding.</p>
+<section class="panel">
+<div class="between"><label for="kind">Stop event</label><select id="kind"><option value="optout">Opt-out across campaigns</option><option value="reply">Reply to campaign A only</option></select><button id="reset">Reset case</button></div>
+<div class="grid">
+<div><label for="lo">Earliest stop <output id="loValue" for="lo">5</output></label><input type="range" min="1" max="11" value="5" id="lo"></div>
+<div><label for="hi">Latest stop <output id="hiValue" for="hi">8</output></label><input type="range" min="1" max="11" value="8" id="hi"></div>
+<div><label for="tick">Campaign B dispatch <output id="tickValue" for="tick">6</output></label><input type="range" min="2" max="10" value="6" id="tick"></div>
+</div>
+<div class="timeline" aria-hidden="true"><div class="point" id="point"></div><div class="band" id="band"></div></div>
+<div class="marks" id="marks" aria-hidden="true"></div>
+<div class="insight" role="status"><h2 id="decision">Calculating…</h2><p id="why"></p></div>
+<p><small>The stop reaches the worker at tick 11. All times share a clock. The earliest and latest ticks are inclusive.</small></p>
+</section>
+<section class="panel">
+<h2>Seven dispatch decisions</h2>
+<p>Open a rule to inspect the source note behind a decision. Only the first B dispatch moves. At tick 10 it runs before the second B dispatch.</p>
+<div class="table"><table><thead><tr><th>Tick</th><th>Job</th><th>Worker decision</th><th>Later review</th><th>Rule</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section class="reference"><h2 id="rule">Rule</h2><p id="note"></p></section>
+<footer><span>Local simulation only. No customer data or network calls.</span><span>Source notes • Receipt verification is separate.</span></footer>
+</main>
+<script>
+// Pure local audit of one consent epoch. Array order is durable ingest order.
+
+const key = (...fields) => JSON.stringify(fields)
+const stop = e => e.type === 'reply' || e.type === 'optout'
+const types = ['read', 'delivered', 'mirror', 'reply', 'optout', 'dispatch']
+const scope = e => key(e.tenant, e.contact, e.campaign)
+const clock = n => Number.isSafeInteger(n) && n >= 0
+const token = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v)
+
+function check(e, previous) {
+  if (!e || !types.includes(e.type) || ![e.tenant, e.contact, e.campaign, e.id].every(token))
+    throw Error('Unknown event or missing identifier')
+  if (![e.lo, e.hi, e.at].every(clock) || e.lo > e.hi || e.hi > e.at || e.at < previous)
+    throw Error('Invalid interval or out-of-order ingest')
+  if (e.type === 'dispatch' && (e.lo !== e.at || !token(e.step)))
+    throw Error('Dispatch requires an exact local time and step')
+  if (Object.keys(e).some(k => !['tenant','contact','campaign','type','id','at','lo','hi',
+    ...(e.type === 'dispatch' ? ['step'] : [])].includes(k))) throw Error('Unexpected field')
+}
+
+function applies(fact, job) {
+  return fact.tenant === job.tenant && fact.contact === job.contact &&
+    (fact.type === 'optout' || scope(fact) === scope(job))
+}
+
+function evidence(facts) {
+  const winner = facts.find(e => e.type === 'optout') ?? facts[0]
+  return winner && {id: winner.id, rule: winner.type === 'optout' ? 'K03' : 'K02'}
+}
+
+function replay(events) {
+  if (!Array.isArray(events)) throw Error('Expected an array')
+  let previous = 0, retries = 0
+  const ids = new Map(), sent = new Set(), handoffs = new Map(), facts = [], attempts = []
+  for (const e of events) {
+    check(e, previous)
+    previous = e.at
+    const id = key(e.tenant, e.id)
+    const payload = key(e.contact, e.campaign, e.type, e.lo, e.hi, e.step)
+    if (ids.has(id)) {
+      if (ids.get(id) !== payload) throw Error('Conflicting event ID ' + e.id)
+      retries++
+      continue
+    }
+    ids.set(id, payload)
+    if (stop(e)) {
+      facts.push(e)
+      if (e.type === 'reply' && !handoffs.has(scope(e))) handoffs.set(scope(e), e.id)
+    }
+    if (e.type !== 'dispatch') continue
+    const job = key(e.tenant, e.contact, e.campaign, e.step)
+    const blocked = evidence(facts.filter(f => applies(f, e)))
+    const action = blocked ? 'SUPPRESS' : sent.has(job) ? 'DUPLICATE' : 'WOULD_SEND'
+    if (action === 'WOULD_SEND') sent.add(job)
+    attempts.push({event: e, action, reason: blocked ?? {rule: action === 'DUPLICATE' ? 'K04' : 'K05'}})
+  }
+  const decisions = attempts.map(({event, action, reason}) => {
+    const out = {tenant:event.tenant, id:event.id, at:event.at, action, reason}
+    if (action !== 'WOULD_SEND') return out
+    const relevant = facts.filter(f => applies(f, event) && f.lo <= event.at)
+    const definite = evidence(relevant.filter(f => f.hi <= event.at))
+    const possible = evidence(relevant)
+    return {...out, audit: definite ? 'LATE_STOP' : possible ? 'UNCERTAIN' : 'NO_STOP_IN_LOG',
+      ...(possible ? {timingRule:'K01', evidence: definite ?? possible} : {})}
+  })
+  return {decisions, retries, handoffs: [...handoffs.keys()].map(s => {
+    const [tenant, contact, campaign] = JSON.parse(s)
+    return {tenant, contact, campaign, trigger:handoffs.get(s)}
+  })}
+}
+
+function event(type, id, at, extra = {}) {
+  return {tenant:'sample', contact:'rider', campaign:'A', type, id, at, lo:at, hi:at,
+    ...(type === 'dispatch' ? {step:id} : {}), ...extra}
+}
+
+const incident = [
+  event('read','read1',1),
+  event('dispatch','a1',4),
+  event('dispatch','b1',6,{campaign:'B'}),
+  event('reply','reply1',7,{lo:3,hi:3}),
+  event('reply','reply1',8,{lo:3,hi:3}),
+  event('dispatch','a2',9),
+  event('dispatch','b2',10,{campaign:'B'}),
+  event('optout','stop1',11,{lo:5,hi:8}),
+  event('dispatch','b3',12,{campaign:'B'}),
+  event('mirror','mirror1',13),
+  event('dispatch','c1',14,{contact:'pilot'}),
+  event('dispatch','retry',15,{contact:'pilot',step:'c1'})
+]
+
+const notes={"K01":"# K01 | Arrival order and delayed evidence\n\nA customer can reply before a reminder leaves and the notification can arrive after it. Reconstruct two timelines. One uses the immutable local sequence assigned on durable ingest. The other places each fact in its inclusive occurrence interval on the same clock as the send, allowing for clock uncertainty. Keep both views. A late report changes the retrospective finding without rewriting the action the worker took.\n\nFor a send at tick t, a stop was definitely effective by dispatch if the upper bound is at most t. An interval that starts at or before t and ends later can support either ordering. A suppression wins an exact tie in the retrospective audit. The worker still processes simultaneous arrivals in durable log order. If the effective ordering is ambiguous, review the original timing evidence. Do not label a possible violation as confirmed.\n\nThis exercise examines the final local dispatch decision. An accepted provider request cannot be unsent by the replay.\n","K02":"# K02 | Reply suppression and handoff\n\nIn this synthetic policy a reply stops every pending reminder for that contact and campaign sequence. The first distinct reply opens one handoff for that sequence, even if the CRM mirror has not caught up. A second distinct reply still belongs to the same conversation. A duplicate does not create a second handoff.\n\nAnother campaign for the same contact is outside the scope of this rule. A later opt-out still suppresses all campaigns. Handoff means a review task. It grants no permission to send a message.\n","K03":"# K03 | Opt-out scope\n\nAn explicit opt-out suppresses all reminder campaigns for this contact within the tenant, including campaigns other than the one in which the opt-out arrived. It never applies to a different tenant or a different contact. When both a reply and an opt-out are on record, give the opt-out priority in the decision trace.\n\nThese fixtures cover a single consent epoch. No event type restores permission. New campaigns require their own authorization outside this model.\n","K04":"# K04 | Receipt and duplicate handling\n\nDelivery and read receipts are transport facts. Neither is a reply, neither opens a handoff and neither releases a suppression. A delayed CRM acknowledgement is informational too.\n\nDeduplicate incoming evidence by tenant and event ID. Accept identical retry payloads once. Reject conflicting payloads under the same ID instead of silently picking a winner. Protect outgoing reminders with an independent key made of tenant, contact, campaign and step. A repeated dispatch request for a completed step cannot authorize a second dispatch.\n","K05":"# K05 | Dispatch fence\n\nRecheck the local suppression state immediately before committing each reminder, even if an earlier scheduler reserved the job. Use one serialized decision boundary for the local stop record and the unique outbound key. An earlier queue reservation never overrides a later local reply or opt-out.\n\nThe replay assumes a trusted, ordered ingest log, a previously permitted campaign, and a single consent epoch. It models the local decision only. A production worker still needs a durable outbox and reconciliation for ambiguous provider results. A crash after provider acceptance can otherwise cause duplicates. No example sends, stores or requests a real message.\n"}
+const $=id=>document.getElementById(id)
+const statusLabels={UNCERTAIN:'Order uncertain',LATE_STOP:'Stop was already effective',NO_STOP_IN_LOG:'No applicable stop in this log'}
+const decisionLabels={WOULD_SEND:'Would send',SUPPRESS:'Suppress',DUPLICATE:'Already sent'}
+function explain(id){
+  const [title,...lines]=notes[id].trim().split('\n')
+  $('rule').textContent=title.replace('# ','')
+  $('note').textContent=lines.join('\n').trim()
+}
+function draw(changed){
+  if(+$('lo').value> +$('hi').value) {
+    if(changed==='hi')$('lo').value=$('hi').value
+    else $('hi').value=$('lo').value
+  }
+  const lo=+$('lo').value,hi=+$('hi').value,tick=+$('tick').value
+  for(const k of ['lo','hi','tick'])$(k+'Value').textContent=$(k).value
+  const log=incident.map(e=>e.id==='stop1'?{...e,lo,hi,type:$('kind').value}:e.id==='b1'?{...e,at:tick,lo:tick,hi:tick}:e)
+  log.sort((a,b)=>a.at-b.at)
+  const result=replay(log)
+  const row=result.decisions.find(d=>d.id==='b1')
+  $('point').style.left=tick/12*100+'%'
+  $('point').dataset.label='B sends at '+tick
+  $('band').style.left=lo/12*100+'%'
+  $('band').style.width=(hi-lo)/12*100+'%'
+  $('band').dataset.label='Stop '+lo+(lo===hi?'':'–'+hi)
+  $('decision').textContent=statusLabels[row.audit]
+  $('why').textContent=$('kind').value==='reply'?
+    'The reply belongs to A. Its timing cannot suppress a different campaign.':
+    hi<=tick?'The entire stop interval ends at or before dispatch. The worker learned of it only at tick 11.':
+    lo>tick?'Even the earliest possible stop is after dispatch. No earlier stop applies to campaign B.':
+    'The stop could have happened on either side of dispatch. Review the clock evidence before assigning responsibility.'
+  $('rows').replaceChildren()
+  for(const d of result.decisions){
+    const tr=document.createElement('tr')
+    if(d.id==='b1')tr.className='chosen'
+    for(const val of [d.at,d.id,decisionLabels[d.action],statusLabels[d.audit]??'No dispatch']){
+      const td=document.createElement('td')
+      td.textContent=String(val)
+      tr.append(td)
+    }
+    const td=document.createElement('td')
+    for(const id of [d.reason.rule,d.timingRule,d.evidence?.rule].filter(Boolean)) {
+      const b=document.createElement('button')
+      b.textContent=id
+      b.onclick=()=>explain(id)
+      td.append(b,' ')
+    }
+    tr.append(td)
+    $('rows').append(tr)
+  }
+}
+for(let i=0;i<=12;i++){
+  const el=document.createElement('small')
+  el.textContent=String(i)
+  $('marks').append(el)
+}
+for(const field of ['lo','hi','tick','kind'])$(field).oninput=()=>draw(field)
+$('reset').onclick=()=>{
+  $('lo').value='5';$('hi').value='8';$('tick').value='6';$('kind').value='optout'
+  draw()
+  explain('K01')
+}
+draw()
+explain('K01')
+
+</script>
+</body>
+</html>
